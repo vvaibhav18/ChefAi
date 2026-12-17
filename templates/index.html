@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChefAI — Smart Fridge Recipe Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+    <!-- ================= AUTH SCREEN ================= -->
+    <section id="auth-screen" class="auth-wrapper">
+        <div class="auth-card">
+            <div class="brand-header">
+                <div class="logo-badge">🍳</div>
+                <h1>ChefAI</h1>
+                <p>Smart Fridge Recipe Generator (GenAI Project)</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button id="tab-login" class="tab-btn active" type="button">Sign In</button>
+                <button id="tab-signup" class="tab-btn" type="button">Create Account</button>
+            </div>
+
+            <form id="auth-form">
+                <div id="name-group" class="input-group hidden">
+                    <label for="auth-name">Full Name</label>
+                    <input type="text" id="auth-name" placeholder="e.g., Aarav Sharma" />
+                </div>
+
+                <div class="input-group">
+                    <label for="auth-email">Email</label>
+                    <input type="email" id="auth-email" placeholder="you@example.com" required />
+                </div>
+
+                <div class="input-group">
+                    <label for="auth-password">Password</label>
+                    <input type="password" id="auth-password" placeholder="Min 4 characters" required />
+                </div>
+
+                <p id="auth-error" class="error-msg hidden"></p>
+
+                <button id="auth-submit-btn" type="submit" class="btn-primary full-width">
+                    Sign In
+                </button>
+            </form>
+
+            <div class="divider"><span>or</span></div>
+
+            <button id="guest-btn" type="button" class="btn-secondary full-width">
+                Continue as Guest (1-Click Demo)
+            </button>
+        </div>
+    </section>
+
+    <!-- ================= MAIN APP SCREEN ================= -->
+    <section id="app-screen" class="hidden">
+        <header class="navbar">
+            <div class="nav-left">
+                <span class="nav-logo">🍳 ChefAI</span>
+                <span class="status-pill">● Flask + SQLite Connected</span>
+            </div>
+
+            <div class="nav-center">
+                <button id="nav-chef-btn" class="nav-tab active" type="button">AI Chef</button>
+                <button id="nav-cookbook-btn" class="nav-tab" type="button">
+                    My Cookbook <span id="cookbook-count" class="count-badge">0</span>
+                </button>
+            </div>
+
+            <div class="nav-right">
+                <span id="nav-user-name" class="user-label"></span>
+                <button id="logout-btn" class="btn-outline" type="button">Logout</button>
+            </div>
+        </header>
+
+        <main class="container">
+            <!-- TAB 1: AI CHEF -->
+            <div id="chef-section">
+                <div class="card">
+                    <h2>What's in your fridge?</h2>
+                    <p class="subtitle">Pick ingredients below or type your own, and Gemini AI will create a custom recipe.</p>
+
+                    <div id="quick-chips" class="chip-group"></div>
+
+                    <div class="add-row">
+                        <input
+                            type="text"
+                            id="ingredient-input"
+                            placeholder="Add custom ingredient (e.g., Mushroom, Garlic)..."
+                        />
+                        <button id="add-ingredient-btn" type="button" class="btn-secondary">Add</button>
+                    </div>
+
+                    <div id="selected-ingredients" class="selected-tags"></div>
+
+                    <div class="options-grid">
+                        <div class="input-group">
+                            <label for="diet-select">Diet Preference</label>
+                            <select id="diet-select">
+                                <option value="Vegetarian">Vegetarian</option>
+                                <option value="Non-Vegetarian">Non-Vegetarian</option>
+                                <option value="Vegan">Vegan</option>
+                                <option value="High-Protein">High-Protein</option>
+                            </select>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="time-select">Max Cooking Time</label>
+                            <select id="time-select">
+                                <option value="15 mins">15 mins (Quick)</option>
+                                <option value="30 mins" selected>30 mins</option>
+                                <option value="45 mins">45 mins</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <p id="generator-error" class="error-msg hidden"></p>
+
+                    <button id="generate-btn" type="button" class="btn-primary full-width">
+                        ✨ Generate Recipe with AI
+                    </button>
+                </div>
+
+                <!-- GENERATED RECIPE RESULT -->
+                <div id="recipe-result" class="card recipe-card hidden">
+                    <div class="recipe-header">
+                        <div>
+                            <span id="res-source" class="source-badge"></span>
+                            <h2 id="res-title"></h2>
+                            <p id="res-desc" class="subtitle"></p>
+                        </div>
+                        <button id="save-recipe-btn" type="button" class="btn-primary">
+                            💾 Save to Cookbook
+                        </button>
+                    </div>
+
+                    <div class="meta-badges">
+                        <span id="res-time" class="meta-pill"></span>
+                        <span id="res-difficulty" class="meta-pill"></span>
+                        <span id="res-calories" class="meta-pill"></span>
+                    </div>
+
+                    <div class="recipe-columns">
+                        <div>
+                            <h3>Ingredients</h3>
+                            <ul id="res-ingredients"></ul>
+                        </div>
+                        <div>
+                            <h3>Step-by-Step Instructions</h3>
+                            <ol id="res-steps"></ol>
+                        </div>
+                    </div>
+
+                    <div class="tip-box">
+                        <strong>👨‍🍳 Chef's Pro Tip:</strong> <span id="res-tip"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: MY COOKBOOK -->
+            <div id="cookbook-section" class="hidden">
+                <div class="section-head">
+                    <h2>My Saved Cookbook</h2>
+                    <p class="subtitle">Stored permanently in your local SQLite backend database.</p>
+                </div>
+
+                <div id="cookbook-empty" class="card empty-state hidden">
+                    <p>No saved recipes yet. Generate a recipe in <strong>AI Chef</strong> and click <strong>Save to Cookbook</strong>!</p>
+                </div>
+
+                <div id="cookbook-grid" class="cookbook-grid"></div>
+            </div>
+        </main>
+    </section>
+
+    <!-- RECIPE VIEW MODAL -->
+    <div id="recipe-modal" class="modal hidden">
+        <div class="modal-content">
+            <button id="modal-close" class="modal-close" type="button">&times;</button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
